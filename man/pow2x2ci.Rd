@@ -15,7 +15,7 @@ pow2x2ci(n1, n2, LL, UL, Alpha = 0.1)
   \item{Alpha}{Alpha level. This means (1 - alpha/2)*100 \% confidence interval is given}
 }
 \details{
-  It calculates power of sample size (n per group) with \code{CV}.
+  It calculates power from the confidence interval (\code{LL}, \code{UL}) of a previous 2x2 study.
 }
 \value{
   Returns power [0, 1)

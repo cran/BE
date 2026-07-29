@@ -15,7 +15,7 @@ ci2mse(n1, n2, LL, UL, Alpha = 0.1)
   \item{Alpha}{Alpha level. This means (1 - alpha/2)*100 \% confidence interval is given}
 }
 \details{
-  It calculates coefficient of variation (CV) from a confidence interval of 2x2 bioequivalence study.
+  It calculates mean squared error (MSE) from a confidence interval of 2x2 bioequivalence study.
 }
 \value{
 Returns mean squared error (MSE).

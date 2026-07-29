@@ -14,7 +14,7 @@ cv2mse(cv)
   Coefficient of variation (CV) is percent in original scale and mean squared error (MSE) is log scale.
 }
 \value{
-Returns mean squared error (MSE) in log scale).
+Returns mean squared error (MSE) in log scale.
 }
 \author{Kyun-Seop Bae <k@acr.kr>}
 \examples{

@@ -2,7 +2,7 @@
 \alias{pow2x2mse}
 \title{Power using mean squared error (MSE) of previous 2x2 study}
 \description{
-  It calculates power for the bioequivalence test on ratio using mean squared error (MSE of previous 2x2 study.
+  It calculates power for the bioequivalence test on ratio using mean squared error (MSE) of previous 2x2 study.
 }
 \usage{
 pow2x2mse(n1, n2, mse, True.R = 1, Alpha = 0.1, ThetaL = 0.8, ThetaU = 1.25)
@@ -17,7 +17,7 @@ pow2x2mse(n1, n2, mse, True.R = 1, Alpha = 0.1, ThetaL = 0.8, ThetaU = 1.25)
   \item{ThetaU}{Upper limit of equivalence criteria}  
 }
 \details{
-  It calculates power of sample size (n per group) with \code{CV}.
+  It calculates power of sample size (n per group) with \code{mse}.
 }
 \value{
   Returns power [0, 1)

@@ -24,19 +24,19 @@ hodges = function(bedata, Var)
   G2D = (Yi22 - Yi12) / 2
   D = sort(outer(G1D, G2D, "-"));
 
-  pval = pwilcox(min(length(D[D>0]), length(D[D<0])), n1, n2)
+  pval = min(1, 2 * pwilcox(min(length(D[D>0]), length(D[D<0])), n1, n2)) # two-sided
   w05 = qwilcox(0.05, n1, n2)
-  w95 = qwilcox(0.95, n1, n2)
+  mn = n1 * n2
 
   names(pval) = list(c("p-value"));
 
-  est1 = cbind(D[w05 - 1], median(D), D[w95])
+  est1 = cbind(D[w05], median(D), D[mn + 1 - w05])
   est2 = (1 + est1 / mu.r ) * 100
   est.a = rbind(est1, est2)
   dimnames(est.a) = list(c("90% Confidence Interval", "90% Confidence Interval(%)"), c("Lower Limit", "Point Estimate", "Upper Limit"));
 
   result = list(pval, est.a);
-  names(result) = c("Wilcoxon Signed-Rank Test", "Hodges-Lehmann Estimate")
+  names(result) = c("Wilcoxon Rank-Sum (Mann-Whitney) Test", "Hodges-Lehmann Estimate")
   return(result);
 }
 

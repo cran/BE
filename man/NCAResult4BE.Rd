@@ -11,10 +11,10 @@
 NCAResult4BE
 }
 \format{
-  A data frame with 66 observations on the following 7variables.
+  A data frame with 66 observations on the following 7 variables.
   \describe{
     \item{\code{SUBJ}}{Subject ID}
-    \item{\code{GRP}}{Group or Sequence character code: 'RT' or 'TR"}
+    \item{\code{GRP}}{Group or Sequence character code: 'RT' or 'TR'}
     \item{\code{PRD}}{Period numeric value: 1 or 2}
     \item{\code{TRT}}{Treatment or Drug code: 'R' or 'T'}
     \item{\code{AUClast}}{AUClast positive numeric value}

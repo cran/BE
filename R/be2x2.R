@@ -2,9 +2,9 @@ be2x2 = function(Data, Columns = c("AUClast", "Cmax", "Tmax"), rtfName="")
 {
 #  oLocale = Sys.setlocale(category="LC_ALL","English.utf8")
 #  on.exit(Sys.setlocale(category="LC_ALL", oLocale))
-  if ("data.frame" %in% class(Data)) {
+  if (is.data.frame(Data)) {
     bedata = Data
-  } else if ("character" %in% class(Data)) {
+  } else if (is.character(Data)) {
     bedata = read.csv(Data)
   } else {
     stop("Data should be data.frame or file name!")
@@ -30,7 +30,7 @@ be2x2 = function(Data, Columns = c("AUClast", "Cmax", "Tmax"), rtfName="")
 
   Result = vector()
   for (i in 1:nCol) {
-    plot2x2(bedata, Columns[i])
+    if (rtfName == "") plot2x2(bedata, Columns[i])
 
     if (toupper(Columns[i]) != "TMAX"){
       cResult = test2x2(bedata, Columns[i])

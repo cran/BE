@@ -37,7 +37,7 @@ powmse(n, mse, DesignNo = 1, True.R = 1, Alpha = 0.1, ThetaL = 0.8, ThetaU = 1.2
   It calculates power of sample size (n per group) with \code{mse}.
 }
 \value{
-  Returns power [0, 1))
+  Returns power [0, 1)
 }
 \author{Kyun-Seop Bae <k@acr.kr>}
 \examples{

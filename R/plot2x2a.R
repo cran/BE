@@ -52,5 +52,5 @@ plot2x2a = function(bedata, Var)
   axis(1, at=c(1,2), labels=c("Test", "Reference"))
   drawmeansd(Y.21, sY.21, Y.12, sY.12, Y.11, sY.11, Y.22, sY.22, y.max)
 
-  mtext(outer=T, side=3, paste("Equivalence Plots for", Var), cex=1.5)
+  mtext(outer=TRUE, side=3, paste("Equivalence Plots for", Var), cex=1.5)
 }

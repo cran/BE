@@ -8,7 +8,9 @@
   Basic assumption is that the variable is distributed as a log-normal distribution. This is SAS PROC GLM style. If you want PROC MIXED style, use \code{nlme::lme}.
 }
 \details{
-  It performs bioequivalency tests for several variables of a 2x2 study in a data file. 
+  It performs bioequivalency tests for several variables of a 2x2 study in a data file.
+
+  The linear model of a 2x2 crossover study is fitted by the \pkg{sasLM} package, which reproduces SAS PROC GLM output; see \code{\link{test2x2}}. The report file is written with the \pkg{rtf} package.
 }
 \author{Kyun-Seop Bae <k@acr.kr>}
 \references{

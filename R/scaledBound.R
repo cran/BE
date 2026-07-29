@@ -1,7 +1,7 @@
 scaledBound = function(CV = 40, k = 0.76, digits = 4)
 {
   if (CV < 30) return(c(0.8, 1.25))
-  if (CV > 50) CV = 50
+  if (CV > 50 && k <= 0.8) CV = 50   # EMA/MFDS cap widening at CV=50%; US FDA (k=0.893) is not capped
 
 # SD0 = sqrt(log(1 + (30/100)^2)) # SD0 = 0.2935604
 # k = log(1.25)/SD0

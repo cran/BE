@@ -15,10 +15,10 @@ ss2x2ci(n1, n2, LL, UL, Alpha = 0.1)
   \item{Alpha}{Alpha level. This means (1 - alpha/2)*100 \% confidence interval is given}
 }
 \details{
-  It calculates sample size (n per group) with \code{CV}, \code{Alpha}, and \code{Beta} for bioequivalence test.
+  It calculates sample size (n per group) from the confidence interval (\code{LL}, \code{UL}) with \code{Alpha} for bioequivalence test.
 }
 \value{
-  Returns sample size (n per group) for bioequivalence test with ratio criteria.
+  Returns a matrix with the sample size (n per group) and the achieved power (\%) at the given \code{n1}, \code{n2}, each evaluated for True Ratio = 1 and True Ratio = point estimate.
 }
 \author{Kyun-Seop Bae <k@acr.kr>}
 \examples{

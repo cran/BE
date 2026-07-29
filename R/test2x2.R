@@ -5,94 +5,55 @@ test2x2 = function(bedata, Var)
     return(NULL);
   }
   bedata = TrimData(bedata)
+  bedata = af(bedata, c("GRP", "SUBJ", "PRD", "TRT"))
 
-  Yijk = log(bedata[, Var])
-  Yi11 = log(bedata[bedata$GRP=="RT" & bedata$PRD==1, Var])
-  Yi21 = log(bedata[bedata$GRP=="RT" & bedata$PRD==2, Var])
-  Yi12 = log(bedata[bedata$GRP=="TR" & bedata$PRD==1, Var])
-  Yi22 = log(bedata[bedata$GRP=="TR" & bedata$PRD==2, Var])
+  TrtLevel = levels(bedata$TRT)
+  if (!setequal(TrtLevel, c("R", "T"))) stop("TRT column should have only 'R' and 'T'!")
 
-  n1 = length(Yi11)
-  n2 = length(Yi12)
+  Formula = as.formula(paste0("log(`", Var, "`) ~ GRP/SUBJ + PRD + TRT"))
 
-  Y... = mean(Yijk)
-  SStotal = sum((Yijk - Y...)^2)
+# Type III sums of squares as SAS PROC GLM. GROUP (sequence) is tested against
+# SUBJECT(GROUP); every other term is tested against the residual mean square.
+  aovT3 = T3test(Formula, bedata, E="GRP:SUBJ")
+  Grp   = aovT3[["GRP"]]
+  Rest  = aovT3[["The Rest Terms"]]
 
-  Y.11 = mean(Yi11)
-  Y.21 = mean(Yi21)
-  Y.12 = mean(Yi12)
-  Y.22 = mean(Yi22)
+  mse = Rest["RESIDUALS", "Mean Sq"]
+  dfe = Rest["RESIDUALS", "Df"]
 
-  Yi.1 = (Yi11 + Yi21) / 2
-  Yi.2 = (Yi12 + Yi22) / 2
+  dfs = Grp["GRP", "Df"] + Rest["GRP:SUBJ", "Df"]
+  sss = Grp["GRP", "Sum Sq"] + Rest["GRP:SUBJ", "Sum Sq"]
+  mss = sss/dfs
+  SUBJ = c(dfs, sss, mss, mss/mse, 1 - pf(mss/mse, dfs, dfe))
 
-  Y..1 = mean(Yi.1)
-  Y..2 = mean(Yi.2)
+  y = model.frame(Formula, bedata)[, 1]
+  TOT = c(length(y) - 1, sum((y - mean(y))^2), NA, NA, NA)
 
-  mu.r = (Y.11 + Y.22) / 2
-  mu.t = (Y.21 + Y.12) / 2
-
-  di1 = (Yi21 - Yi11) / 2
-  di2 = (Yi22 - Yi12) / 2
-
-  d.1 = mean(di1)
-  d.2 = mean(di2)
-
-#  Chat = Y.12 + Y.22 - Y.11 - Y.21
-#  Fhat = mu.t - mu.r
-#  Phat = (Y.21 - Y.11 - Y.12 + Y.22)/2
-
-  SScarry   = 2*n1*n2/(n1 + n2)*(Y.12 + Y.22 - Y.11 - Y.21)^2 / 4
-  SSinter   = (sum((Yi.1 - Y..1)^2) + sum((Yi.2 - Y..2)^2)) * 2
-  SSbetween = SScarry + SSinter
-
-  SSperiod  = 2*n1*n2/(n1+n2)*(Y.21 + Y.22 - Y.11 - Y.12)^2 / 4
-  SSdrug    = 2*n1*n2/(n1+n2)*(Y.21 + Y.12 - Y.11 - Y.22)^2 / 4
-
-  SSintra   = 2*(sum((di1 - d.1)^2) + sum((di2 - d.2)^2))
-#  SSmodel = SStotal - SSintra
-
-  Source = c("SUBJECT", "GROUP", "SUBJECT(GROUP)", "PERIOD", "DRUG", "ERROR", "TOTAL");
-  SS     = c(SSbetween, SScarry, SSinter, SSperiod, SSdrug, SSintra, SStotal);
-  DF     = c(n1 + n2 - 1, 1, n1 + n2 - 2, 1, 1, n1 + n2 - 2, 2*n1 + 2*n2 - 1);
-  MS     = SS / DF
-  mse    = SSintra/(n1 + n2 - 2)
-  Fv      = MS / c(mse, MS[3], mse, mse, mse, mse, mse);
-  p1 = 1 - pf(Fv[1], n1 + n2 - 1, n1 + n2 - 2)
-  p2 = 1 - pf(Fv[2], 1, n1 + n2 - 2);
-  p3 = 1 - pf(Fv[3], n1 + n2 - 2, n1 + n2 - 2);
-  p4 = 1 - pf(Fv[4], 1, n1 + n2 - 2);
-  p5 = 1 - pf(Fv[5], 1, n1 + n2 - 2);
-  p  = c(p1, p2, p3, p4, p5, NA, NA)
-  Fv[6] = Fv[7] = MS[7] = NA
-
-  ANOVA = cbind(SS, DF, MS, Fv, p)
-  dimnames(ANOVA) = list(Source,c("Sum Sq", "Df", "Mean Sq", "F value", "Pr(>F)"))
+  ANOVA = rbind(SUBJ, Grp["GRP", ], Rest["GRP:SUBJ", ], Rest["PRD", ],
+                Rest["TRT", ], Rest["RESIDUALS", ], TOT)
+  dimnames(ANOVA) = list(c("SUBJECT", "GROUP", "SUBJECT(GROUP)", "PERIOD", "DRUG",
+                           "ERROR", "TOTAL"),
+                         c("Df", "Sum Sq", "Mean Sq", "F value", "Pr(>F)"))
   class(ANOVA) = "anova"
 
-  pe = mu.t - mu.r
-  se = sqrt(mse/2 * (1/n1 + 1/n2))   # See pp 62-63 of Chow & Liu
-  t0 = qt(0.95, n1 + n2 - 2);
-  ci0 = cbind(pe - t0 * se, pe, pe + t0 * se)
+  sig2b = max(0, (Rest["GRP:SUBJ", "Mean Sq"] - mse)/2) # See pp 62-63 of Chow & Liu
+  sig2w = mse
+  cvs = rbind(cbind(sig2b, sig2w), cbind(mse2cv(sig2b), mse2cv(sig2w)))
+  dimnames(cvs) = list(cbind("Variance Estimate", "Coefficient of Variation, CV(%)"),
+                       cbind("Between Subject", "Within Subject"))
 
-  sig2b = max(0, (MS[3] - MS[6])/2)
-  sig2w = MS[6]
-
-  cvs = cbind(sqrt(exp(sig2b) - 1), sqrt(exp(sig2w) - 1)) * 100
-
-  lsm = cbind(exp(mu.r), exp(mu.t))
+  lsmeans = LSM(Formula, bedata, "TRT")
+  lsm = cbind(exp(lsmeans["R", "LSmean"]), exp(lsmeans["T", "LSmean"]))
   dimnames(lsm) = list("Geometric Means", cbind("Reference Drug", "Test Drug"))
 
-  ci = exp(ci0);
-  dimnames(ci) = list("90% CI for Ratio", c("Lower Limit", "Point Estimate", "Upper Limit"));
+  Contrast = ifelse(TrtLevel == "T", 1, -1) # Test - Reference
+  ci0 = CIest(Formula, bedata, "TRT", Contrast, conf.level=0.90)
+  pe = ci0[1, "Estimate"]
+  ci = exp(ci0[1, c("Lower CL", "Estimate", "Upper CL"), drop=FALSE])
+  dimnames(ci) = list("90% CI for Ratio", c("Lower Limit", "Point Estimate", "Upper Limit"))
 
-  sampsize1 = ssmse(mse);
-  sampsize2 = ssmse(mse, True.R=exp(pe));
-  ss = cbind(sampsize1, sampsize2)
-  dimnames(ss) = list("80% Power Sample Size", c("True Ratio=1", "True Ratio=Point Estimate"));
-
-  cvs = rbind(cbind(sig2b, sig2w), cvs)
-  dimnames(cvs) = list(cbind("Variance Estimate", "Coefficient of Variation, CV(%)"), cbind("Between Subject", "Within Subject"))
+  ss = cbind(ssmse(mse), ssmse(mse, True.R=exp(pe)))
+  dimnames(ss) = list("80% Power Sample Size", c("True Ratio=1", "True Ratio=Point Estimate"))
 
   result = list(ANOVA, cvs, lsm, ci, ss);
   names(result) = c("Analysis of Variance (log scale)", "Between and Within Subject Variability", "Least Square Means (geometric mean)", "90% Confidence Interval of Geometric Mean Ratio (T/R)", "Sample Size")

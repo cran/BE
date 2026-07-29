@@ -22,7 +22,7 @@ hodges(bedata, Var)
   It nonparametrically tests \code{Var} variable equivalency from a 2x2 study. This is done for a variable which we cannot assume log-normal distribution. 
 }
 \value{
-  \item{Wilcoxon Signed-Rank Test}{A kind of nonparametric test}
+  \item{Wilcoxon Rank-Sum (Mann-Whitney) Test}{Two-sided nonparametric test p-value}
   \item{Hodges-Lehmann Estimate}{90\% confidence interval in the original scale and the percent scale}
 }
 \author{Kyun-Seop Bae <k@acr.kr>}
